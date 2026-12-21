@@ -146,9 +146,8 @@ describe('ChainMonitor', () => {
 
     it('stores the lowest version reported by rest nodes', async () => {
       const second = await fakeNode()
-      // Quirk: finalAddress already ends in '/' so versions are requested from '//cosmos/...'
-      node.routes[`/${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.2', appVersion: '1.2.0', sdkVersion: '0.47.5' }) }
-      second.routes[`/${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.1', appVersion: '1.10.0', sdkVersion: '0.47.4' }) }
+      node.routes[`${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.2', appVersion: '1.2.0', sdkVersion: '0.47.5' }) }
+      second.routes[`${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.1', appVersion: '1.10.0', sdkVersion: '0.47.4' }) }
       await seedHealth(client, 'testchain', { rest: [healthyUrl(node.url)], 'private-rest': [healthyUrl(second.url)] })
 
       await ChainMonitor().refreshChains(client, await chains())

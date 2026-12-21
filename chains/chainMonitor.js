@@ -95,7 +95,7 @@ function ChainMonitor() {
         const urls = apis.availableUrls(type)
         await Promise.all(urls.map(async (url) => {
           try {
-            const response = await got.get(url.finalAddress + '/cosmos/base/tendermint/v1beta1/node_info', gotOpts)
+            const response = await got.get(url.finalAddress + 'cosmos/base/tendermint/v1beta1/node_info', gotOpts)
             const data = JSON.parse(response.body)
             const { version, cosmos_sdk_version } = data.application_version
             const tendermint_version = data.default_node_info?.version || data.node_info?.version
