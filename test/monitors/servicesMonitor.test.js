@@ -64,9 +64,10 @@ describe('ServicesMonitor', () => {
   })
 
   it('removes the legacy services.coingecko data', async () => {
-    await seedChainParams(client, 'testchain', { services: { coingecko: { old: true } } })
+    await seedChainParams(client, 'testchain', { params: { kept: true }, services: { coingecko: { old: true } } })
     await ServicesMonitor().refreshServices(client, await chains())
     expect((await client.json.get('chains:testchain')).services).toEqual({})
+    expect((await client.json.get('chains:testchain')).params).toEqual({ kept: true })
   })
 
   it('respects monitor config for delegations and slashes', async () => {
@@ -118,8 +119,12 @@ describe('ServicesMonitor', () => {
 
     await ServicesMonitor().refreshServices(client, await chains(), 'secret')
 
-    expect((await client.json.get('chains:testchain')).services).toEqual({})
+    // only the staking_rewards paths are deleted, not the whole documents
+    const chainData = await client.json.get('chains:testchain')
+    expect(chainData.services).toEqual({})
+    expect(chainData.prices).toEqual({ coingecko: { testchain: { usd: 1.23 } } })
     const { validators } = await client.json.get('validators:testchain')
     expect(validators[ADDRESS].services).toEqual({})
+    expect(validators[ADDRESS].operator_address).toBe(ADDRESS)
   })
 })

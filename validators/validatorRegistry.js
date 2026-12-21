@@ -6,23 +6,23 @@ export const MAX_BLOCKS = parseInt(process.env.MAX_BLOCKS || 100)
 
 function ValidatorRegistry(client) {
   async function repository() {
-    return await client.json.get('validator-registry:repository', '$') || {}
+    return await client.json.get('validator-registry:repository') || {}
   }
 
   async function commit() {
-    return await client.json.get('validator-registry:commit', '$') || {}
+    return await client.json.get('validator-registry:commit') || {}
   }
 
   async function paths() {
-    return await client.json.get('validator-registry:paths', '$') || []
+    return await client.json.get('validator-registry:paths') || []
   }
 
   async function addressMapping() {
-    return await client.json.get('validator-registry:addresses', '$') || {}
+    return await client.json.get('validator-registry:addresses') || {}
   }
 
   async function getBlocks(chainName){
-    const latest = await client.json.get('blocks:' + chainName, '$')
+    const latest = await client.json.get('blocks:' + chainName)
     if(!latest) return []
 
     const keys = []
@@ -37,7 +37,7 @@ function ValidatorRegistry(client) {
   }
 
   async function getChainValidators(chain){
-    const data = await client.json.get('validators:' + chain.path, '$') || {}
+    const data = await client.json.get('validators:' + chain.path) || {}
     return data.validators || {}
   }
 
@@ -121,7 +121,7 @@ function ValidatorRegistry(client) {
   }
 
   async function getRegistryValidator(path) {
-    const data = await client.json.get('validator-registry:' + path, '$') || {}
+    const data = await client.json.get('validator-registry:' + path) || {}
     if (!data.profile)
       return
 

@@ -34,7 +34,7 @@
     "lodash": "^4.18.1",
     "mathjs": "^15.3.0",
     "p-queue": "^10.0.0",
-    "redis": "^4.7.1",
+    "redis": "^6.4.0",
     "rpc-websockets": "^10.2.0"
   },
   "devDependencies": {

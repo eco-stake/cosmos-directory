@@ -24,7 +24,7 @@ export function currentClient() {
 
 export async function closeClient() {
   if (client) {
-    await client.quit()
+    await client.close()
     client = undefined
   }
 }

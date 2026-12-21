@@ -94,7 +94,7 @@ function BlockMonitor() {
   }
 
   async function fetchBlock(client, chain, currentHeight, height, restUrl){
-    let block = await client.json.get(`blocks:${chain.path}#${height}`, '$')
+    let block = await client.json.get(`blocks:${chain.path}#${height}`)
     if(!block){
       debugLog(chain.path, 'Fetching height', height)
       if(!restUrl){
