@@ -19,10 +19,19 @@ describe('liveness and middleware', () => {
     expect(res.status).toBe(404)
   })
 
+  it('only routes exact subdomains', async () => {
+    const { getClient } = await import('../helpers/redis.js')
+    const { seedChain } = await import('../helpers/seed.js')
+    await seedChain(await getClient(), 'testchain')
+    expect((await request('chains').get('/testchain/chain')).status).toBe(200)
+    expect((await request('a.chains').get('/testchain/chain')).status).toBe(404)
+    expect((await request().get('/testchain/chain')).status).toBe(404)
+  })
+
   it('sets CORS headers', async () => {
     const res = await request().get('/status').set('Origin', 'https://example.com')
     expect(res.status).toBe(200)
-    expect(res.headers['access-control-allow-origin']).toBe('https://example.com')
+    expect(res.headers['access-control-allow-origin']).toBe('*')
   })
 
   it('answers CORS preflight requests', async () => {

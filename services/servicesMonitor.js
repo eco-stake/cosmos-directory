@@ -39,7 +39,7 @@ function ServicesMonitor() {
       await Promise.all([...chains].map((chain) => {
         const request = async () => {
           try {
-            const validators = await client.json.get('validators:' + chain.path, '$') || {}
+            const validators = await client.json.get('validators:' + chain.path) || {}
             if(!validators?.validators) return
 
             const calls = Object.entries(validators.validators).map(([address, validator]) => {
@@ -127,7 +127,7 @@ function ServicesMonitor() {
               if(price?.usd && asset.display?.denom) sum[asset.display.denom] = price
               return sum
             }, {})
-            await client.json.del('chains:' + chain.path, '$.services.coingecko'); // clean up
+            await client.json.del('chains:' + chain.path, { path: '$.services.coingecko' }); // clean up
             await client.json.set('chains:' + chain.path, '$', {}, { NX: true });
             await client.json.set('chains:' + chain.path, '$.prices', {}, { NX: true });
             await client.json.set('chains:' + chain.path, '$.prices.coingecko', { ...data });
@@ -173,7 +173,7 @@ function ServicesMonitor() {
             if(!['nomic'].includes(chain.path)){
               asset = assets.find(el => chain.symbol && el.symbol === chain.symbol.toUpperCase())
             }
-            const validators = await client.json.get('validators:' + chain.path, '$')
+            const validators = await client.json.get('validators:' + chain.path)
             if (asset) {
               await client.json.set('chains:' + chain.path, '$', {}, { NX: true });
               await client.json.set('chains:' + chain.path, '$.services', {}, { NX: true });
@@ -219,12 +219,12 @@ function ServicesMonitor() {
               debugLog(chain.path, 'Staking Rewards update complete')
             } else {
               debugLog(chain.path, 'Staking Rewards asset not found')
-              await client.json.del('chains:' + chain.path, '$.services.staking_rewards');
+              await client.json.del('chains:' + chain.path, { path: '$.services.staking_rewards' });
               if(!validators?.validators) return
 
               const calls = Object.entries(validators.validators).map(([address, validator]) => {
                 return async () => {
-                  await client.json.del('validators:' + chain.path, `$.validators["${address}"].services.staking_rewards`);
+                  await client.json.del('validators:' + chain.path, { path: `$.validators["${address}"].services.staking_rewards` });
                 }
               })
               await executeSync(calls, 20)

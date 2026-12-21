@@ -1,30 +1,25 @@
-export class UniqueQueue {
-  constructor() {
-    this._queue = [];
+import PQueue from 'p-queue'
+
+// A p-queue that skips tasks whose key is already waiting to run.
+// Once a task starts, its key can be queued again.
+export function createUniqueQueue(opts) {
+  const queue = new PQueue(opts)
+  const waiting = new Set()
+
+  function add(key, fn) {
+    if (waiting.has(key)) return
+
+    waiting.add(key)
+    return queue.add(() => {
+      waiting.delete(key)
+      return fn()
+    })
   }
 
-  enqueue(run, options) {
-    if(!this.filter(options).length){
-      const runData = {
-        identifier: options.identifier,
-        run: run
-      };
-      return this._queue.push(runData);
-    }else{
-      return this._queue
-    }
-  }
-
-  dequeue() {
-    const job = this._queue.shift();
-    return job.run;
-  }
-
-  get size() {
-    return this._queue.length;
-  }
-
-  filter(options) {
-    return this._queue.filter(el => el.identifier === options.identifier);
+  return {
+    add,
+    onIdle: () => queue.onIdle(),
+    get size() { return queue.size },
+    get pending() { return queue.pending }
   }
 }

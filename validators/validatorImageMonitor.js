@@ -20,7 +20,7 @@ function ValidatorImageMonitor() {
   async function refreshValidatorImages(client, chains) {
     timeStamp('Running validator image update');
     await Promise.all([...chains].map(async (chain) => {
-      const current = await client.json.get('validators:' + chain.path, '$') || {}
+      const current = await client.json.get('validators:' + chain.path) || {}
       await updateValidatorImages(client, chain, current.validators || {});
       debugLog(chain.path, 'Validator image update complete')
     }));

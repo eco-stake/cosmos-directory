@@ -45,7 +45,7 @@ function ChainMonitor() {
         const restUrl = apis.bestServiceAddress()
         if (!restUrl) return timeStamp(chain.path, 'No API URL')
 
-        const current = await client.json.get('chains:' + chain.path, '$') || {}
+        const current = await client.json.get('chains:' + chain.path) || {}
 
         let chainParams = await getChainParams(restUrl, chain, current.params || {});
         let versionParams = await getVersionParams(chain, apis, current.versions || {})

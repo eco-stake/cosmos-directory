@@ -1,5 +1,5 @@
 import git from 'isomorphic-git'
-import * as http from 'isomorphic-git/http/node/index.cjs'
+import * as http from 'isomorphic-git/http/node'
 import fs from 'fs'
 import path from 'path'
 import _ from 'lodash'

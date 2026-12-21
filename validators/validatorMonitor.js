@@ -21,7 +21,7 @@ function ValidatorMonitor() {
     await Promise.all([...chains].map(async (chain) => {
       const apis = await chain.apis()
 
-      const current = await client.json.get('validators:' + chain.path, '$') || {}
+      const current = await client.json.get('validators:' + chain.path) || {}
 
       let validators = await getAllValidators(apis, chain, current.validators || {});
       if(!validators) return timeStamp(chain.path, 'Empty validator response')
