@@ -1,11 +1,9 @@
 import compose from 'koa-compose'
 import Agent from 'agentkeepalive'
-import httpProxy from 'http-proxy';
+import { createProxyServer } from 'http-proxy-3';
 import safeStringify from 'fast-safe-stringify'
 import koaCash from '../lib/koaCache.js';
 import { debugLog } from '../utils.js';
-
-const { createProxyServer } = httpProxy;
 
 const cacheEnabled = process.env.DISABLE_CACHE != '1'
 

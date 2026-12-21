@@ -27,7 +27,7 @@
     "compressible": "^3.0.0",
     "fast-safe-stringify": "^2.1.1",
     "got": "^16.3.2",
-    "http-proxy": "^1.18.1",
+    "http-proxy-3": "^2.0.2",
     "isomorphic-git": "^1.45.14",
     "koa": "^3.3.1",
     "koa-compose": "^4.3.1",

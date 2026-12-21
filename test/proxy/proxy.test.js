@@ -79,6 +79,15 @@ describe('REST/RPC proxy', () => {
       expect(JSON.parse(node.requests[0].body)).toEqual(payload)
     })
 
+    it('follows upstream redirects', async () => {
+      const target = await fakeNode({ '/moved/status': { body: { redirected: true } } })
+      const node = await nodeWith('rpc', { '/status': { redirect: `${target.url}/moved/status` } })
+      const res = await request('rpc').get('/testchain/status')
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual({ redirected: true })
+      expect(node.requests).toHaveLength(1)
+    })
+
     it('uses private apis from config', async () => {
       const node = await fakeNode({ [BALANCE_PATH]: { body: { private: true } } })
       await seedHealth(client, 'testchain', { 'private-rest': [healthyUrl(node.url)] })
