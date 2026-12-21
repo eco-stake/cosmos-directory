@@ -20,7 +20,8 @@ describe('liveness and middleware', () => {
   })
 
   it('sets CORS headers', async () => {
-    const res = await request('chains').get('/').set('Origin', 'https://example.com')
+    const res = await request().get('/status').set('Origin', 'https://example.com')
+    expect(res.status).toBe(200)
     expect(res.headers['access-control-allow-origin']).toBe('https://example.com')
   })
 
