@@ -69,7 +69,7 @@ Tests live in `test/`:
 
 Upstream nodes and third party APIs are faked with local HTTP servers (`test/helpers/fakeNode.js`). Third party base URLs can be overridden with `COINGECKO_URL`, `STAKING_REWARDS_URL`, `KEYBASE_URL` and `MINTSCAN_IMAGE_URL`.
 
-The tests describe current behaviour, including a few quirks marked `current behaviour` or `Quirk` in the test names and comments.
+One known limitation is covered by the tests rather than fixed: the proxy writes a response to the cache after sending it to the client, so an immediate repeat request can miss the cache (see `test/proxy/cache.test.js`).
 
 ## API Documentation
 
