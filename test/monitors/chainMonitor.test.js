@@ -70,12 +70,28 @@ describe('ChainMonitor', () => {
       expect(otherchain.assets[1]).toMatchObject({ base: 'ibc/ABC', coingecko_id: 'testchain', prices: { coingecko: { usd: 2 } } })
     })
 
-    it('throws when an IBC trace points at an unknown denom on a known chain (current behaviour)', async () => {
+    it('handles an IBC trace to an unknown denom without affecting other chains', async () => {
       const other = assetlistJson('otherchain')
-      other.assets[0].coingecko_id = undefined
+      other.assets[0].coingecko_id = 'own-id'
       other.assets[0].traces = [{ type: 'ibc', counterparty: { chain_name: 'testchain', base_denom: 'unknown' } }]
       await client.json.set('chain-registry:otherchain', '$.assetlist', other)
-      await expect(ChainMonitor().refreshAssets(client, await chains())).rejects.toThrow(TypeError)
+
+      await ChainMonitor().refreshAssets(client, await chains())
+
+      const otherchain = await client.json.get('chains:otherchain')
+      expect(otherchain.assets[0].coingecko_id).toBe('own-id')
+      expect(otherchain.assets[0].prices).toBeUndefined()
+      expect((await client.json.get('chains:testchain')).assets[0].prices).toEqual({ coingecko: { usd: 2 } })
+    })
+
+    it('handles an IBC trace to an unknown chain', async () => {
+      const other = assetlistJson('otherchain')
+      other.assets[0].traces = [{ type: 'ibc', counterparty: { chain_name: 'missing', base_denom: 'umissing' } }]
+      await client.json.set('chain-registry:otherchain', '$.assetlist', other)
+
+      await ChainMonitor().refreshAssets(client, await chains())
+
+      expect((await client.json.get('chains:otherchain')).assets[0]).toMatchObject({ coingecko_id: 'otherchain' })
     })
   })
 
@@ -146,9 +162,8 @@ describe('ChainMonitor', () => {
 
     it('stores the lowest version reported by rest nodes', async () => {
       const second = await fakeNode()
-      // Quirk: finalAddress already ends in '/' so versions are requested from '//cosmos/...'
-      node.routes[`/${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.2', appVersion: '1.2.0', sdkVersion: '0.47.5' }) }
-      second.routes[`/${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.1', appVersion: '1.10.0', sdkVersion: '0.47.4' }) }
+      node.routes[`${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.2', appVersion: '1.2.0', sdkVersion: '0.47.5' }) }
+      second.routes[`${TM}/node_info`] = { body: restNodeInfo('on', { version: '0.37.1', appVersion: '1.10.0', sdkVersion: '0.47.4' }) }
       await seedHealth(client, 'testchain', { rest: [healthyUrl(node.url)], 'private-rest': [healthyUrl(second.url)] })
 
       await ChainMonitor().refreshChains(client, await chains())

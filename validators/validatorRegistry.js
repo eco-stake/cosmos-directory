@@ -58,7 +58,8 @@ function ValidatorRegistry(client) {
         `\$.validators["${address}"]`,
       ]
     })
-    if(!chainData) return
+    // JSONPath queries return [] when the address doesn't exist
+    if(!chainData?.[0]) return
     return buildValidator(chain, chainData[0], registryValidator, await getBlocks(chain.path))
   }
 

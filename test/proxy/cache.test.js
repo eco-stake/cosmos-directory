@@ -32,7 +32,7 @@ describe('proxy cache', () => {
   // so wait for the entry before making the next request
   async function getAndCache(path) {
     const res = await get(path)
-    await vi.waitFor(async () => expect(await client.exists(`cache:/testchain${path}`)).toBe(1))
+    await vi.waitFor(async () => expect(await client.exists(`cache:rest:/testchain${path}`)).toBe(1))
     return res
   }
 
@@ -60,13 +60,23 @@ describe('proxy cache', () => {
 
   it('stores the cached response in redis with a TTL', async () => {
     await getAndCache(VALIDATORS)
-    const key = `cache:/testchain${VALIDATORS}`
+    const key = `cache:rest:/testchain${VALIDATORS}`
     const cached = JSON.parse(await client.get(key))
     expect(cached.body).toBe(JSON.stringify(SMALL))
     expect(cached.type).toContain('application/json')
     const ttl = await client.ttl(key)
     expect(ttl).toBeGreaterThan(50)
     expect(ttl).toBeLessThanOrEqual(60)
+  })
+
+  it('caches rest and rpc requests separately', async () => {
+    const rpc = await fakeNode({ [VALIDATORS]: { body: { from: 'rpc' } } })
+    await seedHealth(client, 'testchain', { rest: [healthyUrl(node.url)], rpc: [healthyUrl(rpc.url)] })
+    await getAndCache(VALIDATORS)
+    const res = await request('rpc', { app }).get(`/testchain${VALIDATORS}`)
+    expect(res.headers['x-cached-response']).toBeUndefined()
+    expect(res.body).toEqual({ from: 'rpc' })
+    expect(rpc.requestsTo(VALIDATORS)).toHaveLength(1)
   })
 
   it('caches each query string separately', async () => {
@@ -104,7 +114,7 @@ describe('proxy cache', () => {
   it('serves large cached responses gzipped when accepted', async () => {
     const path = '/cosmos/gov/v1beta1/proposals'
     await getAndCache(path)
-    const cached = JSON.parse(await client.get(`cache:/testchain${path}`))
+    const cached = JSON.parse(await client.get(`cache:rest:/testchain${path}`))
     expect(cached.gzip.type).toBe('Buffer')
     const res = await get(path).set('Accept-Encoding', 'gzip')
     expect(res.headers['x-cached-response']).toBe('HIT')
@@ -113,16 +123,24 @@ describe('proxy cache', () => {
     expect(res.body).toEqual(LARGE)
   })
 
-  it('never gzips cached responses from chunked upstreams (no Content-Length)', async () => {
+  it('gzips large cached responses from chunked upstreams (no Content-Length)', async () => {
     const path = '/cosmos/gov/v1beta1/proposals'
     node.routes[path] = { body: LARGE, chunked: true }
     await getAndCache(path)
-    const cached = JSON.parse(await client.get(`cache:/testchain${path}`))
-    expect(cached.gzip).toBeUndefined()
+    const cached = JSON.parse(await client.get(`cache:rest:/testchain${path}`))
+    expect(cached.gzip.type).toBe('Buffer')
     const res = await get(path).set('Accept-Encoding', 'gzip')
     expect(res.headers['x-cached-response']).toBe('HIT')
-    expect(res.headers['content-encoding']).toBe('identity')
+    expect(res.headers['content-encoding']).toBe('gzip')
     expect(res.body).toEqual(LARGE)
+  })
+
+  it('does not gzip small cached responses', async () => {
+    await getAndCache(VALIDATORS)
+    const cached = JSON.parse(await client.get(`cache:rest:/testchain${VALIDATORS}`))
+    expect(cached.gzip).toBeUndefined()
+    const res = await get(VALIDATORS).set('Accept-Encoding', 'gzip')
+    expect(res.headers['content-encoding']).toBe('identity')
   })
 
   it('serves cached responses uncompressed when gzip is not accepted', async () => {

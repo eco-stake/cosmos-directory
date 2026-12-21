@@ -19,14 +19,18 @@ function ChainMonitor() {
     timeStamp('Running chain assets update');
     await Promise.all([...chains].map((chain) => {
       const request = async () => {
-        let assets = buildAssets(chain, chains)
+        try {
+          let assets = buildAssets(chain, chains)
 
-        await client.json.set('chains:' + chain.path, '$', {}, { NX: true });
-        await client.json.set('chains:' + chain.path, '$.chainId', chain.chainId);
-        await client.json.set('chains:' + chain.path, '$.lastUpdated', Date.now());
-        await client.json.set('chains:' + chain.path, '$.assets', assets);
+          await client.json.set('chains:' + chain.path, '$', {}, { NX: true });
+          await client.json.set('chains:' + chain.path, '$.chainId', chain.chainId);
+          await client.json.set('chains:' + chain.path, '$.lastUpdated', Date.now());
+          await client.json.set('chains:' + chain.path, '$.assets', assets);
 
-        debugLog(chain.path, 'Chain assets update complete')
+          debugLog(chain.path, 'Chain assets update complete')
+        } catch (error) {
+          timeStamp(chain.path, 'Chain assets update failed', error.message)
+        }
       };
       return queue.add(request, { identifier: chain.path });
     }));
@@ -72,8 +76,8 @@ function ChainMonitor() {
         const sourceChain = chains.find(chain => chain.path === trace?.counterparty?.chain_name)
         const sourceAssets = sourceChain?.assetlist?.assets || []
         const sourceAsset = sourceAssets.find(el => el.base === trace?.counterparty?.base_denom)
-        asset.coingecko_id = sourceAsset?.coingecko_id
-        const sourceCoingeckoPrice = sourceChain?.prices?.coingecko?.[sourceAsset.display]
+        if (sourceAsset?.coingecko_id) asset.coingecko_id = sourceAsset.coingecko_id
+        const sourceCoingeckoPrice = sourceAsset && sourceChain?.prices?.coingecko?.[sourceAsset.display]
         if (sourceCoingeckoPrice) {
           asset.prices = {
             coingecko: sourceCoingeckoPrice
@@ -95,7 +99,7 @@ function ChainMonitor() {
         const urls = apis.availableUrls(type)
         await Promise.all(urls.map(async (url) => {
           try {
-            const response = await got.get(url.finalAddress + '/cosmos/base/tendermint/v1beta1/node_info', gotOpts)
+            const response = await got.get(url.finalAddress + 'cosmos/base/tendermint/v1beta1/node_info', gotOpts)
             const data = JSON.parse(response.body)
             const { version, cosmos_sdk_version } = data.application_version
             const tendermint_version = data.default_node_info?.version || data.node_info?.version
