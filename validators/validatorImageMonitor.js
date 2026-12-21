@@ -3,6 +3,10 @@ import got from 'got';
 import _ from 'lodash'
 import { createAgent, debugLog, executeSync, timeStamp } from '../utils.js';
 
+// Overridable for testing
+const mintscanImageUrl = () => process.env.MINTSCAN_IMAGE_URL || 'https://raw.githubusercontent.com'
+const keybaseUrl = () => process.env.KEYBASE_URL || 'https://keybase.io'
+
 function ValidatorImageMonitor() {
   const agent = createAgent();
   const queue = new PQueue({ concurrency: 2 });
@@ -29,13 +33,13 @@ function ValidatorImageMonitor() {
         const calls = Object.entries(current).map(([address, validator]) => {
           return async () => {
             try {
-              const mintscan_image = `https://raw.githubusercontent.com/cosmostation/chainlist/main/chain/${chain.mintscanPath()}/moniker/${address}.png`
+              const mintscan_image = `${mintscanImageUrl()}/cosmostation/chainlist/main/chain/${chain.mintscanPath()}/moniker/${address}.png`
               await got.get(mintscan_image, gotOpts)
               await client.json.set('validators:' + chain.path, `$.validators["${address}"].mintscan_image`, mintscan_image);
             } catch { }
             if (validator.description?.identity) {
               try {
-                const response = await got.get("https://keybase.io/_/api/1.0/user/lookup.json?fields=pictures&key_suffix=" + validator.description.identity, gotOpts)
+                const response = await got.get(`${keybaseUrl()}/_/api/1.0/user/lookup.json?fields=pictures&key_suffix=` + validator.description.identity, gotOpts)
                 if (response && response.body) {
                   const data = JSON.parse(response.body)
                   if (data.them && data.them[0] && data.them[0].pictures) {

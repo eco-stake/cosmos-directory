@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
 
-function ChainRegistry(client) {
+function ChainRegistry(client, opts = {}) {
   async function repository() {
     return await client.json.get('chain-registry:repository', '$') || {}
   }
@@ -39,6 +39,8 @@ function ChainRegistry(client) {
   }
 
   function getConfig(path) {
+    if (opts.config) return (path ? opts.config[path] : opts.config) || {}
+
     const systemConfigFilePath = "../config.json"
     const localConfigFilePath = "../config/config.local.json"
 

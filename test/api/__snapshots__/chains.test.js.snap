@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chains API > GET / > returns a summary of each chain 1`] = `
+[
+  "assets",
+  "bech32_prefix",
+  "best_apis",
+  "chain_id",
+  "chain_name",
+  "coingecko_id",
+  "cosmwasm_enabled",
+  "decimals",
+  "denom",
+  "display",
+  "explorers",
+  "height",
+  "image",
+  "keywords",
+  "name",
+  "network_type",
+  "params",
+  "path",
+  "pretty_name",
+  "prices",
+  "proxy_status",
+  "slip44",
+  "status",
+  "symbol",
+  "versions",
+  "website",
+]
+`;

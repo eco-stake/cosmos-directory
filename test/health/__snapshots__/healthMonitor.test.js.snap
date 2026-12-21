@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`HealthMonitor > healthy nodes > records health for rpc and rest nodes 1`] = `
+[
+  "available",
+  "blockHeight",
+  "blockTime",
+  "errorCount",
+  "finalAddress",
+  "lastCheck",
+  "lastSuccessAt",
+  "responseTime",
+  "txIndex",
+  "txIndexCheckedAt",
+  "url",
+]
+`;
