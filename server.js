@@ -1,5 +1,4 @@
 import Koa from "koa";
-import Subdomain from 'koa-subdomain';
 import cors from "@koa/cors";
 import ChainRegistry from './chains/chainRegistry.js';
 import ChainsController from './chains/chainsController.js'
@@ -8,12 +7,12 @@ import ValidatorsController from './validators/validatorsController.js'
 import ProxyController from './proxy/proxyController.js'
 import StatusController from './status/statusController.js'
 import Router from '@koa/router';
+import { subdomains } from './lib/subdomains.js'
 import Bugsnag from "@bugsnag/js"
 import BugsnagPluginKoa from "@bugsnag/plugin-koa"
 
 export function createApp(client, opts = {}) {
   const app = new Koa();
-  const subdomain = new Subdomain();
 
   if(process.env.BUGSNAG_KEY){
     Bugsnag.start({
@@ -36,14 +35,13 @@ export function createApp(client, opts = {}) {
   const validatorRegistry = opts.validatorRegistry || ValidatorRegistry(client)
 
   const proxyController = ProxyController(client, chainRegistry)
-  subdomain.use('rest', proxyController.routes('rest'));
-  subdomain.use('rpc', proxyController.routes('rpc'));
-
-  subdomain.use('chains', ChainsController(chainRegistry).routes());
-  subdomain.use('validators', ValidatorsController(chainRegistry, validatorRegistry).routes());
-  subdomain.use('status', StatusController(client, chainRegistry).routes());
-
-  app.use(subdomain.routes());
+  app.use(subdomains({
+    rest: proxyController.routes('rest'),
+    rpc: proxyController.routes('rpc'),
+    chains: ChainsController(chainRegistry).routes(),
+    validators: ValidatorsController(chainRegistry, validatorRegistry).routes(),
+    status: StatusController(client, chainRegistry).routes()
+  }));
 
   const router = new Router()
   router.get('/status', async (ctx, next) => {
