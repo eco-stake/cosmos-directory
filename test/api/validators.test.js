@@ -136,17 +136,10 @@ describe('validators API', () => {
       expect(res.body.validator).toMatchObject({ path: 'ecostake', address: ECO_TEST, missed_blocks: 1 })
     })
 
-    it('returns an empty validator for an unknown address (current behaviour)', async () => {
-      // Quirk: the JSONPath lookup returns [] which is truthy, so this is a 200 not a 404
+    it('returns 404 for an unknown address', async () => {
       const res = await request('validators').get('/chains/testchain/nope')
-      expect(res.status).toBe(200)
-      expect(res.body).toEqual({
-        name: 'testchain',
-        validator: {
-          commission: {}, delegations: {}, missed_blocks: 3, missed_blocks_periods: [{ blocks: 3, missed: 3 }],
-          public_nodes: {}, uptime: 0, uptime_periods: [{ blocks: 3, uptime: 0 }]
-        }
-      })
+      expect(res.status).toBe(404)
+      expect(res.text).toBe('Not found')
     })
 
     it('returns 404 for an unknown chain', async () => {
@@ -165,6 +158,13 @@ describe('validators API', () => {
         address: ECO_TEST, moniker: 'Validator 1', missed_blocks: 1, path: 'testchain'
       })
       expect(validator.chains.find(c => c.name === 'otherchain')).toMatchObject({ address: ECO_OTHER, moniker: 'Validator 3' })
+    })
+
+    it('skips registry chains whose address is not on chain', async () => {
+      await seedChainValidators(client, 'otherchain', [onChainValidator('othevaloper1someoneelse', 4)])
+      const res = await request('validators').get('/ecostake')
+      expect(res.status).toBe(200)
+      expect(res.body.validator.chains.find(c => c.name === 'otherchain')).toEqual({ name: 'otherchain', address: ECO_OTHER })
     })
 
     it('returns 404 for an unknown validator', async () => {
