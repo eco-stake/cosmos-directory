@@ -1,5 +1,4 @@
 import compose from 'koa-compose'
-import pathMatch from "path-match";
 import Agent from 'agentkeepalive'
 import httpProxy from 'http-proxy';
 import safeStringify from 'fast-safe-stringify'
@@ -67,11 +66,6 @@ const ProxyController = (client, registry) => {
   const httpAgent = new Agent();
   const httpsAgent = new Agent.HttpsAgent();
 
-  const route = pathMatch({
-    sensitive: false,
-    strict: false,
-    end: false
-  })
 
   function routes(type){
     return compose([
@@ -125,9 +119,8 @@ const ProxyController = (client, registry) => {
 
   function getChain(type){
     return async (ctx, next) => {
-      const match = route('/:chain')
-      const params = match(ctx.path)
-      const chainName = params?.chain
+      // The chain is the first path segment, e.g. /cosmoshub/status
+      const chainName = ctx.path.split('/')[1] || undefined
       const chain = chainName && await registry.getChain(chainName)
       const apis = chain && await chain.apis()
       const requireTxIndex = ['1', 'true'].includes(ctx.get('x-cosmos-require-index').toLowerCase())

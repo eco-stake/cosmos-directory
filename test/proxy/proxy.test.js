@@ -31,6 +31,13 @@ describe('REST/RPC proxy', () => {
       expect(node.requests[0].query).toBe('?pagination.limit=1')
     })
 
+    it('proxies the chain root with a trailing slash', async () => {
+      const node = await nodeWith('rpc', { '/': { body: { ok: true } } })
+      const res = await request('rpc').get('/testchain/')
+      expect(res.body).toEqual({ ok: true })
+      expect(node.requests[0].path).toBe('/')
+    })
+
     it('proxies rpc requests to rpc nodes only', async () => {
       const rpc = await fakeNode({ '/status': { body: { result: 'rpc' } } })
       const rest = await fakeNode({ '/status': { body: { result: 'rest' } } })
