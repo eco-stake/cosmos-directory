@@ -15,8 +15,8 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@bugsnag/js": "^7.25.0",
-    "@bugsnag/plugin-koa": "^7.25.0",
+    "@bugsnag/js": "^9.1.0",
+    "@bugsnag/plugin-koa": "^9.1.0",
     "@cosmjs/crypto": "^0.39.0",
     "@cosmjs/encoding": "^0.39.0",
     "@koa/cors": "^3.4.3",
