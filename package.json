@@ -17,8 +17,8 @@
   "dependencies": {
     "@bugsnag/js": "^7.25.0",
     "@bugsnag/plugin-koa": "^7.25.0",
-    "@cosmjs/crypto": "^0.28.13",
-    "@cosmjs/encoding": "^0.28.4",
+    "@cosmjs/crypto": "^0.39.0",
+    "@cosmjs/encoding": "^0.39.0",
     "@koa/cors": "^3.4.3",
     "agentkeepalive": "^4.6.0",
     "bytes": "^3.1.2",

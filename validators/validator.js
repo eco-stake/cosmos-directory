@@ -1,6 +1,6 @@
 import _ from 'lodash'
 import {
-  toBase64, fromBase64, toHex, fromHex, Bech32
+  toBase64, fromBase64, toHex, fromHex, toBech32
 } from '@cosmjs/encoding'
 import { sha256 } from '@cosmjs/crypto'
 import { multiply, divide, pow } from 'mathjs'
@@ -56,7 +56,7 @@ export class Validator {
     if(pubKey){
       prefix = prefix || this.chain.consensusPrefix
       const raw = sha256(fromBase64(pubKey.key))
-      const address = Bech32.encode(prefix, raw.slice(0, 20));
+      const address = toBech32(prefix, raw.slice(0, 20));
       return address
     }
   }
