@@ -7,7 +7,7 @@ import ValidatorRegistry from './validators/validatorRegistry.js';
 import ValidatorsController from './validators/validatorsController.js'
 import ProxyController from './proxy/proxyController.js'
 import StatusController from './status/statusController.js'
-import Router from "koa-router";
+import Router from '@koa/router';
 import Bugsnag from "@bugsnag/js"
 import BugsnagPluginKoa from "@bugsnag/plugin-koa"
 

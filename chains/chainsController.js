@@ -1,4 +1,4 @@
-import Router from 'koa-router';
+import Router from '@koa/router';
 import { renderJson } from '../utils.js';
 
 function ChainsController(registry) {
