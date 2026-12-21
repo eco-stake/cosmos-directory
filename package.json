@@ -37,7 +37,7 @@
     "p-queue": "^10.0.0",
     "path-match": "^1.2.4",
     "redis": "^4.7.1",
-    "rpc-websockets": "^7.11.2"
+    "rpc-websockets": "^10.2.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
