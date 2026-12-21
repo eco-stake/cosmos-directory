@@ -113,16 +113,24 @@ describe('proxy cache', () => {
     expect(res.body).toEqual(LARGE)
   })
 
-  it('never gzips cached responses from chunked upstreams (no Content-Length)', async () => {
+  it('gzips large cached responses from chunked upstreams (no Content-Length)', async () => {
     const path = '/cosmos/gov/v1beta1/proposals'
     node.routes[path] = { body: LARGE, chunked: true }
     await getAndCache(path)
     const cached = JSON.parse(await client.get(`cache:/testchain${path}`))
-    expect(cached.gzip).toBeUndefined()
+    expect(cached.gzip.type).toBe('Buffer')
     const res = await get(path).set('Accept-Encoding', 'gzip')
     expect(res.headers['x-cached-response']).toBe('HIT')
-    expect(res.headers['content-encoding']).toBe('identity')
+    expect(res.headers['content-encoding']).toBe('gzip')
     expect(res.body).toEqual(LARGE)
+  })
+
+  it('does not gzip small cached responses', async () => {
+    await getAndCache(VALIDATORS)
+    const cached = JSON.parse(await client.get(`cache:/testchain${VALIDATORS}`))
+    expect(cached.gzip).toBeUndefined()
+    const res = await get(VALIDATORS).set('Accept-Encoding', 'gzip')
+    expect(res.headers['content-encoding']).toBe('identity')
   })
 
   it('serves cached responses uncompressed when gzip is not accepted', async () => {
