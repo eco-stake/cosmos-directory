@@ -1,4 +1,5 @@
 import http from 'node:http'
+import zlib from 'node:zlib'
 import { afterEach } from 'vitest'
 
 const servers = new Set()
@@ -48,7 +49,7 @@ export function restRoutes(opts = {}) {
 
 /**
  * A fake Cosmos node.
- * routes: { '/path': { status, body, headers, delay, redirect, chunked } | (req, res, body) => void }
+ * routes: { '/path': { status, body, headers, delay, redirect, chunked, gzip } | (req, res, body) => void }
  * Paths are matched without the query string. Unmatched paths 404.
  */
 export async function fakeNode(routes = {}) {
@@ -72,8 +73,13 @@ export async function fakeNode(routes = {}) {
         res.writeHead(route.status || 302, { Location: route.redirect })
         return res.end()
       }
-      const payload = typeof route.body === 'string' ? route.body : JSON.stringify(route.body ?? {})
+      let payload = typeof route.body === 'string' ? route.body : JSON.stringify(route.body ?? {})
       const headers = { 'Content-Type': 'application/json', ...route.headers }
+      // Compress regardless of Accept-Encoding, as some nodes do
+      if (route.gzip) {
+        payload = zlib.gzipSync(payload)
+        headers['Content-Encoding'] = 'gzip'
+      }
       if (!route.chunked) headers['Content-Length'] = Buffer.byteLength(payload)
       res.writeHead(route.status || 200, headers)
       res.end(payload)

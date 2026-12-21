@@ -157,7 +157,7 @@ const ProxyController = (client, registry) => {
         followRedirects: true,
         agent: url.protocol === 'https:' ? httpsAgent : httpAgent,
         headers: {
-          'accept-encoding': '*;q=1,gzip=0',
+          'accept-encoding': 'identity',
           'User-Agent': 'cosmos-directory'
         }
       }
