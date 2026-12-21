@@ -1,6 +1,6 @@
 import { GenericContainer, Wait } from 'testcontainers'
 
-const IMAGE = process.env.REDIS_IMAGE || 'redislabs/rejson:latest'
+const IMAGE = process.env.REDIS_IMAGE || 'redis:8'
 
 export default async function setup({ provide }) {
   if (process.env.TEST_REDIS_URL) {

@@ -51,11 +51,12 @@ services:
       - redis
       - app
   redis:
-    image: redislabs/rejson:latest
+    image: redis:8
     restart: always
     ports:
       - '6379:6379'
-    command: redis-server --loadmodule /usr/lib/redis/modules/rejson.so --save 20 1 --loglevel warning
+    # Redis 8 includes the JSON module
+    command: redis-server --save 20 1 --loglevel warning
     volumes:
       - redis_data:/data
 
