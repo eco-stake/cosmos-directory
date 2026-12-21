@@ -31,7 +31,7 @@ describe('liveness and middleware', () => {
   it('sets CORS headers', async () => {
     const res = await request().get('/status').set('Origin', 'https://example.com')
     expect(res.status).toBe(200)
-    expect(res.headers['access-control-allow-origin']).toBe('https://example.com')
+    expect(res.headers['access-control-allow-origin']).toBe('*')
   })
 
   it('answers CORS preflight requests', async () => {
