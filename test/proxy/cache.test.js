@@ -79,6 +79,26 @@ describe('proxy cache', () => {
     expect(rpc.requestsTo(VALIDATORS)).toHaveLength(1)
   })
 
+  it('asks upstreams for uncompressed responses', async () => {
+    await get(VALIDATORS)
+    expect(node.requestsTo(VALIDATORS)[0].headers['accept-encoding']).toBe('identity')
+  })
+
+  it('passes through but does not cache responses an upstream compresses anyway', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    node.routes[VALIDATORS] = { body: LARGE, gzip: true }
+    const first = await get(VALIDATORS)
+    expect(first.status).toBe(200)
+    expect(first.headers['content-encoding']).toBe('gzip')
+    expect(first.body).toEqual(LARGE)
+    await expectNothingCached()
+    const second = await get(VALIDATORS)
+    expect(second.headers['x-cached-response']).toBeUndefined()
+    expect(second.body).toEqual(LARGE)
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
   it('caches each query string separately', async () => {
     await get(`${VALIDATORS}?status=BOND_STATUS_BONDED`)
     await get(`${VALIDATORS}?status=BOND_STATUS_UNBONDED`)
