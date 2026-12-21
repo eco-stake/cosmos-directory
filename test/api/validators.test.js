@@ -83,6 +83,15 @@ describe('validators API', () => {
     })
   })
 
+  it('omits commit details when the repository commit is missing', async () => {
+    await client.del('validator-registry:commit')
+    for (const path of ['/', '/registry', '/ecostake']) {
+      const res = await request('validators').get(path)
+      expect(res.status).toBe(200)
+      expect(res.body.repository).toEqual({ url: 'https://github.com/eco-stake/validator-registry', branch: 'master' })
+    }
+  })
+
   describe('GET /registry', () => {
     it('lists registry validators without on-chain data', async () => {
       const res = await request('validators').get('/registry')

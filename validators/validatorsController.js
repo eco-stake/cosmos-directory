@@ -22,8 +22,8 @@ function ValidatorsController(chainRegistry, validatorRegistry) {
     return {
       url: repository.url,
       branch: repository.branch,
-      commit: commit.oid,
-      timestamp: commit.commit.author.timestamp
+      commit: commit?.oid,
+      timestamp: commit?.commit?.author?.timestamp
     }
   }
 

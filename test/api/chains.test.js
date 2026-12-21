@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { request } from '../helpers/app.js'
 import { getClient } from '../helpers/redis.js'
 import { seedChainRegistry, seedHealth, seedChainParams, healthyUrl } from '../helpers/seed.js'
@@ -99,14 +99,13 @@ describe('chains API', () => {
       expect(res.body.chains).toEqual([])
     })
 
-    it('errors when the repository commit is missing (current behaviour)', async () => {
-      // Koa logs unhandled errors to stderr; capture it so the expected error isn't noise
-      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    it('omits commit details when the repository commit is missing', async () => {
       await client.del('chain-registry:commit')
-      const res = await request('chains').get('/')
-      expect(res.status).toBe(500)
-      expect(consoleError.mock.calls.flat().join(' ')).toMatch(/Cannot read properties of undefined \(reading 'author'\)/)
-      consoleError.mockRestore()
+      for (const path of ['/', '/testchain']) {
+        const res = await request('chains').get(path)
+        expect(res.status).toBe(200)
+        expect(res.body.repository).toEqual({ url: 'https://github.com/cosmos/chain-registry', branch: 'master' })
+      }
     })
   })
 
