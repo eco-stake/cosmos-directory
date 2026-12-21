@@ -75,16 +75,18 @@ const ProxyController = (client, registry) => {
 
   function routes(type){
     return compose([
-      initCache(),
+      initCache(type),
       serveCache,
       getChain(type),
       proxyRequest
     ])
   }
 
-  function initCache(){
+  function initCache(type){
     return koaCash({
       maxAge: 60,
+      // rest and rpc share paths, so include the type in the key
+      hash: (ctx) => `${type}:${ctx.request.url}`,
       setCachedHeader: true,
       compression: true,
       async get(key) {
