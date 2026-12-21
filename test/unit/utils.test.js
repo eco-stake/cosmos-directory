@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { formatNumber, renderJson, executeSync, getAllPages, mapAsync } from '../../utils.js'
-import { UniqueQueue } from '../../uniqueQueue.js'
+import { createUniqueQueue } from '../../uniqueQueue.js'
 import { bignumber } from 'mathjs'
 
 describe('utils', () => {
@@ -49,15 +49,58 @@ describe('utils', () => {
   })
 })
 
-describe('UniqueQueue', () => {
-  it('ignores jobs with a duplicate identifier', () => {
-    const queue = new UniqueQueue()
-    const a = () => 'a'
-    queue.enqueue(a, { identifier: 'x' })
-    queue.enqueue(() => 'b', { identifier: 'x' })
-    queue.enqueue(() => 'c', { identifier: 'y' })
+describe('createUniqueQueue', () => {
+  function deferred() {
+    let resolve
+    const promise = new Promise(r => { resolve = r })
+    return { promise, resolve }
+  }
+
+  it('skips a task while one with the same key is waiting', async () => {
+    const queue = createUniqueQueue({ concurrency: 1 })
+    const blocker = deferred()
+    const ran = []
+    queue.add('block', () => blocker.promise)
+    const first = queue.add('chain', async () => ran.push('first'))
+    const duplicate = queue.add('chain', async () => ran.push('duplicate'))
+    queue.add('other', async () => ran.push('other'))
+
+    expect(first).toBeInstanceOf(Promise)
+    expect(duplicate).toBeUndefined()
     expect(queue.size).toBe(2)
-    expect(queue.dequeue()).toBe(a)
+
+    blocker.resolve()
+    await queue.onIdle()
+    expect(ran).toEqual(['first', 'other'])
+  })
+
+  it('accepts the key again once its task has started', async () => {
+    const queue = createUniqueQueue({ concurrency: 1 })
+    const running = deferred()
+    const started = deferred()
+    queue.add('chain', () => { started.resolve(); return running.promise })
+    await started.promise
+    expect(queue.add('chain', async () => 'again')).toBeInstanceOf(Promise)
+    running.resolve()
+    await queue.onIdle()
+  })
+
+  it('accepts the key again after its task fails', async () => {
+    const queue = createUniqueQueue({ concurrency: 1 })
+    await expect(queue.add('chain', async () => { throw new Error('boom') })).rejects.toThrow('boom')
+    expect(queue.add('chain', async () => 'ok')).toBeInstanceOf(Promise)
+    await queue.onIdle()
+  })
+
+  it('does not leave skipped tasks pending in the queue', async () => {
+    const queue = createUniqueQueue({ concurrency: 1 })
+    const blocker = deferred()
+    queue.add('block', () => blocker.promise)
+    for (let i = 0; i < 100; i++) queue.add('chain', async () => {})
     expect(queue.size).toBe(1)
+    blocker.resolve()
+    await queue.onIdle()
+    expect(queue.size).toBe(0)
+    expect(queue.pending).toBe(0)
   })
 })

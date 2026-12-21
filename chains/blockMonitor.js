@@ -1,9 +1,8 @@
-import PQueue from 'p-queue';
 import _ from 'lodash'
 import got from 'got'
 import { createAgent, debugLog, timeStamp } from '../utils.js';
 import { Client } from 'rpc-websockets'
-import { UniqueQueue } from '../uniqueQueue.js'
+import { createUniqueQueue } from '../uniqueQueue.js'
 import { MAX_BLOCKS } from '../validators/validatorRegistry.js';
 
 function BlockMonitor() {
@@ -15,7 +14,7 @@ function BlockMonitor() {
     headers: { 'User-Agent': 'cosmos-directory' },
     agent: agent
   }
-  const queue = new PQueue({ concurrency: 20, queueClass: UniqueQueue });
+  const queue = createUniqueQueue({ concurrency: 20 });
 
   async function refreshChains(client, chains) {
     timeStamp('Running block update');
@@ -68,7 +67,7 @@ function BlockMonitor() {
           }
         })
       };
-      return queue.add(request, { identifier: chain.path });
+      return queue.add(chain.path, request);
     });
     debugLog('Block update queued')
   }
