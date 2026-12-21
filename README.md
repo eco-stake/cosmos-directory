@@ -156,7 +156,7 @@ Excerpt of data for a specific chain from Chain Registry.
 
 Data exactly as it appears in the [Chain Registry](https://github.com/cosmos/chain-registry/tree/master/akash). `{dataset}` is the file from the repository, e.g. `chain` or `assetlist.json` (.json extension is optional).
 
-Cosmos.directory won't decorate these endpoints so they can be a direct API representation of the repository.
+Cosmos.directory won't decorate these endpoints so they can be a direct API representation of the repository. The one exception is the `chain` dataset, which also includes a `name` field matching `chain_name`.
 
 ```json
 // 20220407140933

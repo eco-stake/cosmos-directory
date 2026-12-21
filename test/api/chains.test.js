@@ -134,7 +134,7 @@ describe('chains API', () => {
     it('returns chain.json as stored in the registry', async () => {
       const res = await request('chains').get('/testchain/chain')
       expect(res.status).toBe(200)
-      // Quirk: chain.js mutates the raw data with `name`, so it leaks into this dataset
+      // chain.json plus `name` (documented in the README)
       expect(res.body).toEqual({ ...chainJson('testchain'), name: 'testchain' })
     })
 
