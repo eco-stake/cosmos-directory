@@ -44,7 +44,7 @@ See [eco-stake/cosmos-directory-ui](https://github.com/eco-stake/cosmos-director
 
 ## Running tests
 
-The test suite uses [Vitest](https://vitest.dev) and needs Docker running. [Testcontainers](https://testcontainers.com) starts a throwaway Redis with the RedisJSON module for each run.
+The test suite uses [Vitest](https://vitest.dev) and needs Docker running. [Testcontainers](https://testcontainers.com) starts a throwaway Redis for each run.
 
 ```bash
 npm test               # run once
@@ -52,7 +52,7 @@ npm run test:watch     # watch mode
 npm run test:coverage  # with coverage report
 ```
 
-- `REDIS_IMAGE` overrides the Redis image (defaults to `redislabs/rejson:latest` to match `docker-compose.yml`), e.g. `REDIS_IMAGE=redis:8 npm test`.
+- `REDIS_IMAGE` overrides the Redis image (defaults to `redis:8` to match `docker-compose.yml`). Redis needs the JSON module, which Redis 8 includes.
 - `TEST_REDIS_URL` uses an existing Redis instead of starting a container. Each test worker uses its own DB index (1-15) and flushes it before every test, so don't point it at a Redis holding data you care about.
 - `DEBUG=1` shows the application's console logging, which is silenced by default.
 
