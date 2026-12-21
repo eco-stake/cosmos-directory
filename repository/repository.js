@@ -10,7 +10,7 @@ import { timeStamp } from '../utils.js';
 function Repository(client, url, branch, opts) {
   opts = opts || {}
   const name = opts.name || url.split('/').slice(-1)[0]
-  const repoDir = join(process.cwd(), '../' + name)
+  const repoDir = opts.dir || join(process.cwd(), '../' + name)
   const repoPath = join(repoDir, opts.path || '')
   const exclude = opts.exclude || []
 
@@ -110,7 +110,8 @@ function Repository(client, url, branch, opts) {
   }
 
   return {
-    refresh
+    refresh,
+    loadData
   }
 }
 

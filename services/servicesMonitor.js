@@ -6,6 +6,10 @@ import { createAgent, debugLog, executeSync, timeStamp, getAllPages } from '../u
 const VALIDATOR_THROTTLE = process.env.VALIDATOR_THROTTLE ?? 5000
 const COINGECKO_THROTTLE = process.env.COINGECKO_THROTTLE ?? 5000
 
+// Overridable for testing
+const coingeckoUrl = () => process.env.COINGECKO_URL || 'https://api.coingecko.com'
+const stakingRewardsUrl = () => process.env.STAKING_REWARDS_URL || 'https://api.stakingrewards.com'
+
 function ServicesMonitor() {
   const agent = createAgent();
   const chainQueue = new PQueue({ concurrency: 20 });
@@ -117,7 +121,7 @@ function ServicesMonitor() {
             if(!assets || !assets.length) return
 
             const coingeckoIds = assets.map(el => el.coingecko_id).join(',')
-            const prices = await got.get(`https://api.coingecko.com/api/v3/simple/price?ids=${coingeckoIds}&vs_currencies=usd`, gotOpts).json()
+            const prices = await got.get(`${coingeckoUrl()}/api/v3/simple/price?ids=${coingeckoIds}&vs_currencies=usd`, gotOpts).json()
             const data = assets.reduce((sum, asset) => {
               const price = prices[asset.coingecko_id]
               if(price?.usd && asset.display?.denom) sum[asset.display.denom] = price
@@ -147,7 +151,7 @@ function ServicesMonitor() {
           'X-API-KEY': `${stakingRewardsKey}`
         }
       }
-      const assetResponse = await got.post('https://api.stakingrewards.com/public/query', { ...opts, json:
+      const assetResponse = await got.post(`${stakingRewardsUrl()}/public/query`, { ...opts, json:
         {
           query: `
             {
@@ -176,7 +180,7 @@ function ServicesMonitor() {
               await client.json.set('chains:' + chain.path, '$.services.staking_rewards', asset);
               if(!validators?.validators) return
 
-              const providerResponse = await got.post('https://api.stakingrewards.com/public/query', { ...opts, json:
+              const providerResponse = await got.post(`${stakingRewardsUrl()}/public/query`, { ...opts, json:
                 {
                   query: `
                     {

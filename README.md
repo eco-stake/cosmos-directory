@@ -42,6 +42,35 @@ See [eco-stake/cosmos-directory-ui](https://github.com/eco-stake/cosmos-director
 - Simple React App highlighting the cosmos.directory API data.
 - Useful as a status page, validator listing and much more planned.
 
+## Running tests
+
+The test suite uses [Vitest](https://vitest.dev) and needs Docker running. [Testcontainers](https://testcontainers.com) starts a throwaway Redis with the RedisJSON module for each run.
+
+```bash
+npm test               # run once
+npm run test:watch     # watch mode
+npm run test:coverage  # with coverage report
+```
+
+- `REDIS_IMAGE` overrides the Redis image (defaults to `redislabs/rejson:latest` to match `docker-compose.yml`), e.g. `REDIS_IMAGE=redis:8 npm test`.
+- `TEST_REDIS_URL` uses an existing Redis instead of starting a container. Each test worker uses its own DB index (1-15) and flushes it before every test, so don't point it at a Redis holding data you care about.
+- `DEBUG=1` shows the application's console logging, which is silenced by default.
+
+Tests live in `test/`:
+
+| Directory | Covers |
+| --- | --- |
+| `unit/` | Pure logic: node selection (`ChainApis`), `Chain`, validator models, utils |
+| `api/` | `chains.`, `validators.` and `status.` APIs, `/status` liveness check, CORS |
+| `proxy/` | `rest.`/`rpc.` proxying, `X-Cosmos-Require-Index`, response caching |
+| `health/` | `HealthMonitor` against fake nodes: availability, errors, rate limits, tx_index |
+| `monitors/` | Chain, block, validator, image and services monitors; registry loading |
+| `integration/` | Health checks feeding through to the status API and proxy |
+
+Upstream nodes and third party APIs are faked with local HTTP servers (`test/helpers/fakeNode.js`). Third party base URLs can be overridden with `COINGECKO_URL`, `STAKING_REWARDS_URL`, `KEYBASE_URL` and `MINTSCAN_IMAGE_URL`.
+
+The tests describe current behaviour, including a few quirks marked `current behaviour` or `Quirk` in the test names and comments.
+
 ## API Documentation
 
 The following APIs are currently available. Be warned that cosmos.directory is MVP so the API structure may change, but best effort will be made to keep it compatible now it's published. 

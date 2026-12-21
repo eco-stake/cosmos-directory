@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Validator > serialises to JSON 1`] = `
+[
+  "active",
+  "address",
+  "commission",
+  "consensus_pubkey",
+  "delegations",
+  "delegator_shares",
+  "description",
+  "hex_address",
+  "identity",
+  "image",
+  "jailed",
+  "keybase_image",
+  "min_self_delegation",
+  "missed_blocks",
+  "missed_blocks_periods",
+  "moniker",
+  "name",
+  "operator_address",
+  "path",
+  "private_nodes",
+  "public_nodes",
+  "rank",
+  "restake",
+  "status",
+  "tokens",
+  "uptime",
+  "uptime_periods",
+]
+`;
